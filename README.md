@@ -34,7 +34,7 @@ jobs:
   print:
     runs-on: ubuntu-latest
     steps:
-      - uses: StayPirate/print-my-year@v1
+      - uses: StayPirate/print-my-year@v1.0.0
         with:
           username: ${{ github.repository_owner }} # or any other GitHub user
 ```
