@@ -21,7 +21,7 @@ const FRONT = plane(X, Z);
 const SIDE = plane(Z, Y);
 
 const BED = { x0: -1.8, x1: HALF_WEEKS + 0.7, y0: -1.85, y1: DEPTH + 1.75 };
-const SLIDE = 9; // how far the finished plate travels while it leaves
+const SLIDE = 11; // how far a plate travels while it leaves or arrives
 const FRAME = { x0: -4.1, x1: HALF_WEEKS + 2.9, y0: -3.3, y1: DEPTH + 3.5, rail: 0.8, low: 2.5, high: 3.3 };
 const BODY = { z0: -6.6, z1: -1.75 };
 
@@ -153,11 +153,23 @@ function monthLabels(calendar) {
   }).join('');
 }
 
+/** The heater under the plate, visible only while plates are swapped. */
+function heatingTrace() {
+  const points = [];
+  for (let y = BED.y0 + 1.4, left = true; y < BED.y1 - 0.8; y += 1.5, left = !left) {
+    const ends = [BED.x0 + 1.2, BED.x1 - 1.2];
+    points.push(...(left ? ends : ends.reverse()).map((x) => project(x, y, -0.14)));
+  }
+  return path(polygon(points).replace('z', ''), 'fill="none" stroke="#b0643a" stroke-width="2.2" stroke-linejoin="round"');
+}
+
 /** A pulsing outline on top of the busiest day. */
 function bestMarker(best) {
   const { x, y } = cellOf(best);
   const z = (best.level + 1) * HEIGHT;
-  return `<g id="y">${path(polygon([[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]].map(([px, py]) => project(px, py, z))), 'fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"')}</g>`;
+  const outline = polygon([[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]].map(([px, py]) => project(px, py, z)));
+  const ring = (color, width) => path(outline, `fill="none" stroke="${color}" stroke-width="${width}" stroke-linejoin="round"`);
+  return `<g id="y">${ring('#0e131b', 5.5)}${ring('#fff', 2.8)}</g>`;
 }
 
 function drawSpool(x, y, z, color, flange) {
@@ -183,7 +195,7 @@ function drawToolhead() {
   const nozzle = polygon([p(-0.13, 0, 0), p(0.13, 0, 0), p(0.5, 0, 0.75), p(-0.5, 0, 0.75)]);
   const [fx, fy] = p(0, -1, 3.35);
   const fan = `matrix(${[...X, ...Z, fx, fy].map((v) => num(v, 3)).join()})`;
-  return `<ellipse class="h" cx="4" cy="-3" rx="44" ry="19" fill="#05070a" fill-opacity=".3"/><ellipse class="h" rx="30" ry="17" fill="url(#hot)"/>`
+  return `<ellipse class="h" cx="4" cy="-3" rx="42" ry="18" fill="#05070a" fill-opacity=".2"/><ellipse class="h" rx="19" ry="10.5" fill="url(#hot)"/>`
     + path(nozzle, 'fill="#e8b04a"')
     + path(polygon([p(-0.13, 0, 0), p(-0.02, 0, 0), p(-0.18, 0, 0.75), p(-0.5, 0, 0.75)]), 'fill="#ffdf9a"')
     + box([-0.65, 0.65], [-0.45, 0.6], [0.75, 1.45], metal)
@@ -231,11 +243,12 @@ export function render(calendar, { theme = 'light', palette = 'green' } = {}) {
   });
   bedFrames.push([clear + 1.2, drop(last)], [duration, drop(0)]);
 
-  // Plate change: the finished plate slides out of the front, a new one comes from the back.
+  // Plate change through the open rear: the finished plate leaves, a new one arrives.
   const slide = (y, opacity) => `opacity:${opacity};transform:${shift([y * Y[0], y * Y[1]])}`;
+  const { loaded } = plan;
   const swap = [
-    [0, slide(4, 0)], [plan.loaded * 0.35, slide(2, 1)], [plan.loaded * 0.8, slide(0, 1)],
-    [clear, slide(0, 1)], [clear + 0.2, slide(-0.6, 1)], [clear + 0.9, slide(-SLIDE * 0.75, 1)], [clear + 1.2, slide(-SLIDE, 0)], [duration, slide(-SLIDE, 0)],
+    [0, slide(SLIDE, 0)], [loaded * 0.25, slide(SLIDE * 0.7, 1)], [loaded * 0.75, slide(0.8, 1)], [loaded * 0.95, slide(0, 1)],
+    [clear, slide(0, 1)], [clear + 0.25, slide(0.8, 1)], [clear + 0.95, slide(SLIDE * 0.75, 1)], [clear + 1.2, slide(SLIDE, 0)], [duration, slide(SLIDE, 0)],
   ];
 
   // Filament color inside the tube follows the current layer.
@@ -243,7 +256,7 @@ export function render(calendar, { theme = 'light', palette = 'green' } = {}) {
   layers.forEach(({ change }, layer) => {
     if (layer) feed.push([change - 0.05, `stroke:${filament[layer - 1]}`], [change + 0.05, `stroke:${filament[layer]}`]);
   });
-  feed.push([clear, `stroke:${filament[last]}`], [duration, `stroke:${filament[0]}`]);
+  feed.push([clear, `stroke:${filament[last]}`], [clear + 0.01, `stroke:${filament[0]}`], [duration, `stroke:${filament[0]}`]);
 
   const primeLength = PRIME.to - PRIME.from;
   const primeName = timeline.add([[0, `stroke-dashoffset:${num(primeLength)}`], [plan.prime.start, `stroke-dashoffset:${num(primeLength)}`], [plan.prime.end, 'stroke-dashoffset:0'], [duration, 'stroke-dashoffset:0']]);
@@ -311,7 +324,7 @@ export function render(calendar, { theme = 'light', palette = 'green' } = {}) {
     + box([shelf.x0 + 0.3, shelf.x1 - 0.15], [y1 - 0.05, y1 + 0.3], [shelf.z1, shelf.z1 + 0.3], orange)
     + box([shelf.x1 - 1.25, shelf.x1 - 0.15], [y1 + 0.3, y1 + 2.1], [shelf.z1, shelf.z1 + 0.9], orange)
     + onShelf('Less', shelf.x0 + 0.4, 0) + onShelf('More', shelf.x1 - 0.4, 1)
-    + `<ellipse id="a" rx="5.5" ry="3.8" fill="#fff" stroke="#1a202b" stroke-width="2.5"/>`;
+    + `<ellipse id="a" rx="6.5" ry="4.6" fill="#fff" stroke="#1a202b" stroke-width="3.5"/>`;
 
   const [minX] = project(x0 - 0.8, y1 + 0.8, 0);
   const [maxX] = project(x1 + 0.8, y0 - 0.8, 0);
@@ -386,7 +399,8 @@ export function render(calendar, { theme = 'light', palette = 'green' } = {}) {
     + `<path id="q" d="M${[project(panel.x0, y0, panel.z0 + 0.11), project(panel.x1, y0, panel.z0 + 0.11)].map((point) => point.map((v) => num(v)).join(' ')).join('L')}" pathLength="1" fill="none" stroke="${filament[2]}" stroke-width="3.4" stroke-dasharray="1 1"/>`
     + display
     + post(x1 - rail, y1 - rail) + post(x0, y1 - rail)
-    + `<g id="b">${box([BED.x0 + 0.1, BED.x1 - 0.1], [BED.y0 + 0.3, BED.y1 - 0.1], [-0.5, -0.14], { front: '#11141a', side: '#11141a', top: '#5e4034' })}`
+    + `<g id="b">${box([BED.x0 + 0.1, BED.x1 - 0.1], [BED.y0 + 0.3, BED.y1 - 0.1], [-0.5, -0.14], { front: '#11141a', side: '#11141a', top: '#15181e' })}`
+    + heatingTrace()
     + `<g id="m">${box([BED.x0, BED.x1], [BED.y0, BED.y1], [-0.14, 0], { front: colors.bedEdge, side: colors.bedEdge, top: colors.bed })}`
     + path(bedLines.join(''), `fill="none" stroke="${colors.bedLine}" stroke-width=".8"`)
     + monthLabels(calendar)

@@ -9,15 +9,15 @@ export const PALETTES = {
 
 export const THEMES = {
   light: {
-    body: '#39414f', bodyTop: '#566176', bodySide: '#20252e', edge: '#5b6679',
+    body: '#39414f', bodyTop: '#566176', bodySide: '#2c333f', edge: '#5b6679',
     frame: '#7b879b', frameTop: '#a3aebf', frameSide: '#5a6578',
-    bed: '#262b35', bedEdge: '#14171d', bedLine: '#39414f', label: '#aab6c9',
+    bed: '#1f242c', bedEdge: '#14171d', bedLine: '#2f3643', label: '#aab6c9',
     shadow: '#1f2328', shadowOpacity: 0.06, flange: '#2b313c',
   },
   dark: {
     body: '#c3cbd8', bodyTop: '#4a5364', bodySide: '#7d8798', edge: '#eef2f7',
     frame: '#aeb8c7', frameTop: '#e3e8ef', frameSide: '#7d8798',
-    bed: '#262b35', bedEdge: '#101318', bedLine: '#39414f', label: '#aab6c9',
+    bed: '#1f242c', bedEdge: '#101318', bedLine: '#2f3643', label: '#aab6c9',
     shadow: '#000000', shadowOpacity: 0.3, flange: '#5f6a7d',
   },
 };
