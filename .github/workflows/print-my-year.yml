@@ -1,0 +1,19 @@
+name: Print my year
+
+on:
+  schedule:
+    - cron: "23 4 * * *" # every day
+  workflow_dispatch: # a button in the Actions tab
+  push: # as soon as you add or change this file
+    paths: [.github/workflows/print-my-year.yml]
+
+permissions:
+  contents: write # to publish the images on the print-my-year branch
+
+jobs:
+  print:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: StayPirate/print-my-year@main
+        with:
+          username: ${{ github.repository_owner }} # or any other GitHub user

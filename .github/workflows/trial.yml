@@ -1,0 +1,25 @@
+# Temporary: runs the action from this branch and looks at the result in three engines.
+name: Trial
+
+on:
+  push:
+    branches: ["claude/**"]
+
+permissions:
+  contents: write
+
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./
+      - run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium firefox webkit
+      - run: node scripts/browsers.js print-my-year/light.svg browsers
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browsers
+          path: browsers

@@ -1,0 +1,36 @@
+name: Test
+
+on:
+  push:
+    branches-ignore: [print-my-year]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm test
+
+  # Runs the action from this commit on real data, without publishing anything.
+  action:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - id: print
+        uses: ./
+        with:
+          branch: ''
+      - name: Check the files
+        run: |
+          for file in "${{ steps.print.outputs.light }}" "${{ steps.print.outputs.dark }}"; do
+            xmllint --noout "$file" || python3 -c 'import sys, xml.dom.minidom as x; x.parse(sys.argv[1])' "$file"
+            ls -l "$file"
+          done

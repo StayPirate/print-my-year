@@ -1,0 +1,38 @@
+name: Print My Year
+description: Turns a GitHub contribution calendar into an animated SVG of a 3D printer printing it.
+author: StayPirate
+branding:
+  icon: printer
+  color: orange
+
+inputs:
+  username:
+    description: GitHub user whose contributions are printed.
+    default: ${{ github.repository_owner }}
+  year:
+    description: Calendar year to print, for example 2025. Leave empty for the last 12 months.
+    default: ''
+  palette:
+    description: 'Filament colors: green, ocean, magma or mono.'
+    default: green
+  branch:
+    description: Branch that receives light.svg and dark.svg. It is overwritten at every run. Leave empty to only write the files to disk.
+    default: print-my-year
+  path:
+    description: Folder of the workspace where the files are written.
+    default: print-my-year
+  token:
+    description: Token used to read the calendar and to publish. The one provided by GitHub Actions is enough.
+    default: ${{ github.token }}
+
+outputs:
+  light:
+    description: Path of the SVG for the light theme.
+  dark:
+    description: Path of the SVG for the dark theme.
+  total:
+    description: Number of contributions in the printed period.
+
+runs:
+  using: node24
+  main: src/main.js
