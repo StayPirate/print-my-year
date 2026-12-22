@@ -18,6 +18,8 @@ jobs:
           npm install --no-save playwright
           npx playwright install --with-deps chromium firefox webkit
       - run: node scripts/browsers.js print-my-year/light.svg browsers
+      - run: |
+          for name in webkit-motion-2s webkit-motion-33s firefox-motion-12s; do echo "SHOT $name $(base64 -w0 browsers/$name.png)"; done
       - if: always()
         uses: actions/upload-artifact@v4
         with:

@@ -10,14 +10,15 @@ export const HALF_GAP = 2.7; // room for the month names between the halves
 export const DEPTH = 14 + HALF_GAP;
 export const LAYERS = 5;
 export const PURGE = { x: HALF_WEEKS - 1.4, y: DEPTH + 1.15 }; // filament changes happen here, behind the print
-export const PRIME = { x: -1.15, from: 0.2, to: 11 }; // the priming line
+export const PRIME = { x: -1.15, from: 0.3, to: 7.5 }; // the priming line
 
 const PRINT_SPEED = 54; // cells per second
 const TRAVEL_SPEED = 120;
 const MAX_PRINT_SECONDS = 36;
 const PURGE_SECONDS = 0.6;
 const HOLD_SECONDS = 9;
-const CLEAR_SECONDS = 1.4;
+const CLEAR_SECONDS = 1.5; // the finished plate slides out
+const LOAD_SECONDS = 0.8; // and a new one slides in
 const SPLIT_GAP = 3; // hop over holes at least this wide instead of crossing them
 
 /** Front-left corner of a day on the build plate. */
@@ -62,7 +63,7 @@ export function createPlan(calendar) {
     head = { x, y };
   };
 
-  time = 0.35;
+  time = LOAD_SECONDS;
   go(PRIME.x, PRIME.from, TRAVEL_SPEED, 0.3);
   const prime = { start: time };
   go(PRIME.x, PRIME.to, 14, 0.5);
@@ -102,5 +103,5 @@ export function createPlan(calendar) {
   const printed = time;
   go(PURGE.x, PURGE.y, TRAVEL_SPEED / 2, 0.45);
   const clear = printed + HOLD_SECONDS;
-  return { moves, strokes, layers, prime, printed, clear, duration: clear + CLEAR_SECONDS };
+  return { moves, strokes, layers, prime, loaded: LOAD_SECONDS * scale, printed, clear, duration: clear + CLEAR_SECONDS };
 }

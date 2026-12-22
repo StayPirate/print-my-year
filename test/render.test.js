@@ -94,7 +94,7 @@ for (const [name, expected] of Object.entries(cases)) {
       });
 
       test(`${theme}: has no scripts and no external resources`, () => {
-        const allowed = new Set(['svg', 'title', 'desc', 'style', 'defs', 'radialGradient', 'stop', 'clipPath', 'path', 'g', 'ellipse', 'circle']);
+        const allowed = new Set(['svg', 'title', 'desc', 'style', 'defs', 'radialGradient', 'linearGradient', 'stop', 'clipPath', 'path', 'g', 'ellipse', 'circle']);
         for (const { name: tag, attributes } of parse(svg)) {
           assert.ok(allowed.has(tag), `unexpected <${tag}>`);
           for (const attribute of Object.keys(attributes)) {

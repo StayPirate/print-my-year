@@ -9,12 +9,12 @@ const { env } = process;
 const input = (name) => (env[`INPUT_${name.toUpperCase()}`] ?? '').trim();
 const append = (file, text) => file && appendFileSync(file, `${text}\n`);
 
-export function embedSnippet({ repository, branch, username }) {
+export function embedSnippet({ repository, branch }) {
   const base = `https://raw.githubusercontent.com/${repository}/${branch}`;
   return `<a href="https://github.com/StayPirate/print-my-year">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="${base}/dark.svg">
-    <img alt="${username}'s contributions, printed by a 3D printer" src="${base}/light.svg">
+    <img alt="My contributions, printed by a 3D printer" src="${base}/light.svg">
   </picture>
 </a>`;
 }
@@ -55,7 +55,7 @@ async function main() {
     message: `Print the contributions of ${calendar.username}`,
   });
   console.log(changed ? `Published to the branch "${branch}" of ${repository}.` : `The branch "${branch}" is already up to date.`);
-  const snippet = embedSnippet({ repository, branch, username: calendar.username });
+  const snippet = embedSnippet({ repository, branch });
   console.log(`\nPaste this into your README:\n\n${snippet}\n`);
   append(env.GITHUB_STEP_SUMMARY, `### Your year is printed\n\n${snippet}\n\nPaste this into your README:\n\n\`\`\`html\n${snippet}\n\`\`\``);
 }
