@@ -290,7 +290,7 @@ export function render(calendar, { theme = 'light', palette = 'green' } = {}) {
   } else {
     display += `<g ${animate(timeline.window(printed, clear))}>${status('Done!', 0.205, doneColor)}</g>`;
   }
-  display += `<g class="o" ${animate(timeline.window(clear, duration))}>${status('New plate', 0.205, '#ffa062')}</g>`;
+  display += `<g class="o" ${animate(timeline.window(clear, duration))}>${status('Plate swap', 0.205, '#ffa062')}</g>`;
   const panelQuad = (x0, x1, z0, z1) => polygon([[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(([x, z]) => project(x, FRAME.y0, z)));
 
   const plastic = { front: colors.body, side: colors.bodySide, top: colors.bodyTop };
@@ -356,7 +356,7 @@ export function render(calendar, { theme = 'light', palette = 'green' } = {}) {
     feed: timeline.add(feed),
     lamp: timeline.add(lampFrames),
     heat: timeline.add([[0, 'opacity:0'], [plan.loaded, 'opacity:0'], [plan.loaded + 0.3, 'opacity:1'], [printed, 'opacity:1'], [printed + 0.4, 'opacity:0'], [duration, 'opacity:0']]),
-    progress: timeline.add([[0, 'stroke-dashoffset:1'], [printed, 'stroke-dashoffset:0'], [duration, 'stroke-dashoffset:0']]),
+    progress: timeline.add([[0, 'stroke-dashoffset:1'], [printed, 'stroke-dashoffset:0'], [clear, 'stroke-dashoffset:0'], [clear + 0.4, 'stroke-dashoffset:1'], [duration, 'stroke-dashoffset:1']]),
   };
   if (best) {
     const frames = [[0, 'opacity:0'], [printed + DONE_SECONDS, 'opacity:0']];
@@ -412,9 +412,10 @@ export function render(calendar, { theme = 'light', palette = 'green' } = {}) {
     + box([x1 - rail, x1], [y0, y1], [low, high], metal)
     + post(x1 - rail, y0) + post(x0, y0)
     + `<g id="u"><path class="l" d="M0 0C.45 0 1 .1 1 1"/><path class="l" id="e" d="M0 0C.45 0 1 .1 1 1"/></g>`
-    + `<g id="g">${box([x0 - 0.2, x0 + rail + 0.2], [0.6, 2.6], [high, high + 0.35], solid('#ff7a2f'))}`
+    + `<g id="g">`
     + box([x0 + 0.2, x1 - 0.2], [1.2, 2], [high + 0.05, high + 0.75], metal)
-    + box([x1 - rail - 0.2, x1 + 0.2], [0.6, 2.6], [high, high + 0.35], solid('#ff7a2f'))
+    + box([x1 - rail - 0.2, x1 + 0.2], [0.8, 2.4], [high, high + 0.9], orange)
+    + box([x0 - 0.2, x0 + rail + 0.2], [0.8, 2.4], [high, high + 0.9], orange)
     + `<g id="n"><g transform="translate(0 ${num(HEIGHT * Z[1])})">${drawToolhead()}</g></g></g>`
     + `</svg>\n`;
   return { svg, plan, size };

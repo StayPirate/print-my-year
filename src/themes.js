@@ -1,9 +1,9 @@
 // Filament for the plate (level 0) and for the four contribution levels. Every
 // palette gets brighter with intensity, because the build plate is dark in both themes.
 export const PALETTES = {
-  green: ['#59647a', '#14703f', '#27a844', '#7bdc4a', '#f2ff6b'],
-  ocean: ['#59647a', '#1f5fa8', '#1f93d8', '#4fd3ea', '#e2fff3'],
-  magma: ['#59647a', '#8a2f6b', '#d8453f', '#ff9a3c', '#fff0a0'],
+  green: ['#505a6e', '#14703f', '#27a844', '#7bdc4a', '#f2ff6b'],
+  ocean: ['#505a6e', '#1f5fa8', '#1f93d8', '#4fd3ea', '#e2fff3'],
+  magma: ['#505a6e', '#8a2f6b', '#d8453f', '#ff9a3c', '#fff0a0'],
   mono: ['#4b5160', '#737b8c', '#a2a9b8', '#d0d5de', '#ffffff'],
 };
 
