@@ -1,6 +1,6 @@
 # Print My Year
 
-A GitHub Action that turns your contribution calendar into an animated SVG: a 3D printer that prints your year of work, layer by layer, in your profile README.
+A GitHub Action that turns your GitHub contribution graph into an animated SVG for your profile README: a 3D printer that prints your year of work, layer by layer.
 
 <p align="center">
   <picture>
